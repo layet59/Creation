@@ -9,12 +9,13 @@
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     overflow:hidden; user-select:none; -webkit-user-select:none; touch-action:none; overscroll-behavior:none; }
-  /* Le bandeau « verrouillé · [ unlock ] » du launcher se pose sur l'en-tête de la face (au-dessus de la page) :
-     la page commence tout en haut, avec les touches du solo. */
-  #app { display:flex; flex-direction:column; gap:8px; height:100%; padding:6px 8px 10px; }
+  /* Ergonomie Pupitre Live (100 % horizontal, droit dans le sens de jeu) :
+     en haut la barre Scène/Rythme, au milieu les Accords (main gauche), en bas le Solo bord-à-bord (main droite). */
+  #app { display:flex; flex-direction:column; gap:6px; height:100%; padding:6px 8px 8px; overflow-y:auto; }
+  .scene #app { overflow:hidden; }
   .row { display:flex; gap:6px; align-items:center; }
-  .pill { border:0; border-radius:13px; padding:7px 11px; font:600 13px system-ui; color:var(--fg); background:rgba(255,255,255,.09); white-space:nowrap; }
-  .pill.on { background:rgba(74,144,217,.45); }
+  .pill { border:0; border-radius:12px; padding:6px 10px; font:600 13px system-ui; color:var(--fg); background:rgba(255,255,255,.09); white-space:nowrap; }
+  .pill.on { background:rgba(74,144,217,.48); }
   #mixer { position:fixed; z-index:6; display:none; flex-direction:column; gap:2px; width:min(300px, calc(100vw - 16px)); padding:8px 10px;
     background:rgba(21,30,44,.94); border:1px solid rgba(245,179,66,.55); border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.5); touch-action:none; }
   #mixer.on { display:flex; } #mixer .pill { padding:5px 10px; }
@@ -30,89 +31,49 @@
   .scroller::-webkit-scrollbar { display:none; }
   #scales .pill, #keysMode .pill { font-size:12px; padding:6px 10px; flex-shrink:0; }
   .vars .pill { font-size:13px; padding:7px 10px; } .vars .pill.on { background:rgba(245,179,66,.45); }
-  .card { border-radius:16px; padding:9px 10px; display:flex; flex-direction:column; gap:7px; }
-  .solo { background:rgba(74,144,217,.10); border:1px solid rgba(74,144,217,.55); flex:1; min-height:0; }
-  .acc { background:rgba(245,179,66,.08); border:1px solid rgba(245,179,66,.55); }
-  .tag { font:800 12px system-ui; letter-spacing:1.2px; }
+  .card { border-radius:16px; padding:7px 9px; display:flex; flex-direction:column; gap:6px; }
+  .solo { background:rgba(74,144,217,.10); border:1px solid rgba(74,144,217,.55); flex:1.35; min-height:200px; padding:6px 7px 7px; }
+  .acc { background:rgba(245,179,66,.08); border:1px solid rgba(245,179,66,.55); flex:1.05; min-height:0; }
+  .tag { font:800 11.5px system-ui; letter-spacing:1.1px; }
   .title { font:600 13px system-ui; color:var(--fg); opacity:.9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .chips { display:flex; gap:5px; flex-wrap:wrap; }
   .chips .pill { font-size:12px; padding:6px 10px; }
-  /* Le solo : une rangée de touches hautes et étroites tout en haut, la plus grave à gauche. Téléphone tourné d'un quart
-     de tour (sens des aiguilles d'une montre, main gauche sur les accords), elles deviennent des barres couchées, la plus
-     grave en haut et la plus aiguë en bas : un clavier d'accordéon. Les noms s'écrivent de côté pour se lire ainsi. */
-  /* Deux rangées de 15 touches (4 octaves) : en haut les 2 octaves aiguës, en bas les 2 graves ; dans chaque rangée
-     la note grave à droite (près de toi, téléphone tourné : la rangée du bas devient la colonne de gauche). */
-  #pads { flex:1; display:flex; flex-direction:column; gap:6px; min-height:0; }
-  .prow { flex:1; display:flex; flex-direction:row-reverse; gap:3px; min-height:0; }
-  .p { flex:1; min-width:0; min-height:0; border-radius:7px; background:var(--pad); color:#1c1c1e; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:6px; gap:2px; transition:filter .05s; }
-  .p b, .p i { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; }
-  .p b { font-size:13px !important; } .p i { font-size:10px !important; }
-  .p b { font-size:14px; } .p i { font-style:normal; font-size:11px; opacity:.65; font-weight:600; }
-  .p.ch { background:var(--gold); } .p.av { background:#a94a4d; color:#fff; } .p.down { background:var(--accent); color:#fff; }
-  .chords { display:grid; grid-template-columns:repeat(12,1fr); gap:6px; }
-  .c { grid-column:span 3; height:66px; border-radius:14px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.08); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  /* Clavier Solo 100 % horizontal, bord-à-bord : octave haute en haut, octave basse en bas, graves à gauche → aigus à droite.
+     Glissé horizontal = legato/glide ; glissé vertical sur la touche = aftertouch. */
+  #pads { flex:1; display:flex; flex-direction:column; gap:5px; min-height:130px; }
+  .prow { flex:1; display:flex; flex-direction:row; gap:4px; min-height:0; }
+  .p { flex:1; min-width:0; min-height:0; border-radius:10px; background:linear-gradient(to bottom, #eef1f6, #cfd6e2); color:#191d24;
+    border-top:4px solid transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:4px 2px; transition:filter .05s; }
+  .p b { font-size:clamp(12px, 1.9vw, 17px); font-weight:800; line-height:1.05; white-space:nowrap; }
+  .p i { font-style:normal; font-size:clamp(9.5px, 1.25vw, 12px); opacity:.74; font-weight:700; white-space:nowrap; }
+  /* Repères visuels LinnStrument / Push : fondamentale 1 éclatante, 3/5 chaudes, tensions douces. */
+  .p.ch { background:linear-gradient(to bottom, #f7e9c4, #dac38a); color:#1c170b; }
+  .p.ch35 { background:linear-gradient(to bottom, #f5cd6a, #d19f2e); color:#1a1204; }
+  .p.root { background:linear-gradient(to bottom, #ffe072, #ebb01e); color:#120c00; border-top-color:#ffffff; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6); }
+  .p.av { background:linear-gradient(to bottom, #c0585b, #96383b); color:#fff; }
+  .p.down { background:linear-gradient(to bottom, #60a5fa, #2563eb) !important; color:#fff !important; border-top-color:#fff !important; }
+  .chords { display:grid; grid-template-columns:repeat(12,1fr); gap:6px; flex:1; align-content:stretch; }
+  .c { grid-column:span 3; min-height:58px; border-radius:14px; background:rgba(0,0,0,.35); background-image:linear-gradient(to bottom, rgba(255,255,255,.06), rgba(0,0,0,.25));
+    border:1px solid rgba(255,255,255,.08); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px; }
   .c.r2 { grid-column:span 4; }
   .c small { font:700 11px system-ui; color:var(--accent); } .c.i0 small { color:var(--gold); }
-  .c b { font:700 16px system-ui; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:96%; }
-  .c b.long { font-size:12px; }
-  .c b.mid { font-size:14px; }
-  .c b.xlong { font-size:10.5px; letter-spacing:-.2px; }
+  .c b { font:700 clamp(15px, 2vw, 20px) system-ui; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:96%; }
+  .c b.mid { font-size:clamp(13px, 1.7vw, 17px); }
+  .c b.long { font-size:clamp(11.5px, 1.5vw, 14px); }
+  .c b.xlong { font-size:clamp(10px, 1.3vw, 12px); letter-spacing:-.2px; }
   .c.on { background:rgba(74,144,217,.55); border:2px solid rgba(245,179,66,.95); } .c.on small { color:#fff; }
   .c.nx { border:2px solid rgba(245,179,66,.9); }
+  .chords.many { gap:4px; }
+  .chords.many .c { min-height:40px; border-radius:10px; }
+  .chords.many .c small { font-size:9px; line-height:1; }
   input[type=range] { flex:1; min-width:0; accent-color:var(--accent); }
   .lbl { font-size:11px; color:var(--muted); }
   .over, #over { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:flex-start; justify-content:center; padding-top:24px; z-index:5; }
   .over .box, #over .box { background:var(--card); border-radius:16px; padding:14px; width:calc(100% - 40px); display:flex; flex-direction:column; gap:8px; }
   #start { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(13,20,32,.85); z-index:9; font:700 18px system-ui; }
-  /* Les noms de son longs se raccourcissent (…) au lieu de pousser ⏹ hors du cadre. */
-  /* Écran plus large que haut (le téléphone s'est réorienté) : la page se met en position de jeu.
-     À gauche les accords et les réglages (main gauche), à droite le solo sur toute la hauteur, en barres couchées,
-     les aigus en haut et les graves en bas, les noms à l'endroit. */
-  @media (orientation: landscape) {
-    #app { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-auto-rows:min-content; column-gap:10px; row-gap:8px; align-content:start; }
-    #app > .solo { grid-column:2; grid-row:1 / span 20; height:calc(100vh - 16px); }
-    #app > :not(.solo) { grid-column:1; }
-    #pads { flex-direction:row; }                  /* colonne aiguë au milieu, grave au bord de l'écran (à droite) */
-    .prow { flex-direction:column-reverse; }       /* graves en bas */
-    #pads .p { flex-direction:row; justify-content:flex-start; padding:0 0 0 12px; gap:8px; background-image:linear-gradient(to right, rgba(255,255,255,.22), rgba(0,0,0,.22)); }
-    .p b, .p i { writing-mode:horizontal-tb; transform:none; }
-    .p b { font-size:15px !important; } .p i { font-size:11px !important; }
-    .c { height:84px; }
-    .c b { font-size:19px; }
-    /* Accords pivotés d'un quart de tour, face au solo (téléphone tenu bord droit en haut, main gauche) :
-       le texte se lit tête vers la droite, la suite part de la colonne voisine du solo, 4 accords par colonne. */
-    .chords { grid-template-columns:none; grid-template-rows:repeat(4, clamp(64px, calc((100vh - 476px) / 4), 104px)); grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); direction:rtl; }
-    .chords.many { grid-template-rows:repeat(4, clamp(64px, calc((100vh - 476px) / 4), 118px)); }
-    .chords .c, .chords.many .c { grid-column:auto !important; height:auto !important; writing-mode:vertical-rl; text-orientation:sideways; direction:ltr; }
-    .chords .c b { max-width:none; max-height:96%; }
-    /* Cases courtes (écran bas) : noms plus petits, pour qu'ils tiennent en entier. */
-    .chords .c b { font-size:min(19px, calc(min(104px, (100vh - 476px) / 4) / 4.6)); }
-    .chords .c b.mid { font-size:min(17px, calc(min(104px, (100vh - 476px) / 4) / 5.8)); }
-    .chords .c b.long { font-size:min(15px, calc(min(104px, (100vh - 476px) / 4) / 7.8)); }
-    .chords .c b.xlong { font-size:min(13px, calc(min(104px, (100vh - 476px) / 4) / 9.6)); }
-    .chords.many .c b { font-size:min(17px, calc((100vh - 476px) / 4 / 5.2)); }
-    .chords.many .c b.mid { font-size:min(15px, calc((100vh - 476px) / 4 / 6.4)); }
-    .chords.many .c b.long { font-size:min(13px, calc((100vh - 476px) / 4 / 8.8)); }
-    .chords.many .c b.xlong { font-size:min(12px, calc((100vh - 476px) / 4 / 10.6)); }
-  }
-  .chords.many { gap:5px; }
-  .chords.many .c { height:48px; border-radius:11px; }
-  .chords.many .c small { font-size:9px; line-height:1; }
-  .chords.many .c b.mid { font-size:13px; } .chords.many .c b.long { font-size:11.5px; } .chords.many .c b.xlong { font-size:10px; }
   #tSolo, #tPad { min-width:0; flex-shrink:1; overflow:hidden; text-overflow:ellipsis; }
-  #pads .p { background-image:linear-gradient(to bottom, rgba(255,255,255,.22), rgba(0,0,0,.22)); }
-  .chords .c { background-image:linear-gradient(to bottom, rgba(255,255,255,.06), rgba(0,0,0,.25)); }
-  /* Portrait (écran extérieur du Honor, ~415×930) : une longue suite ne doit pas écraser le solo.
-     Le solo garde au moins 30 % de la hauteur, et les cases d'une longue suite sont plus basses. */
-  @media (orientation: portrait) {
-    .solo { min-height:25vh; }
-    .chords.many { gap:4px; }
-    .chords.many .c { height:36px; border-radius:9px; }
-    .chords.many .c small { font-size:8.5px; }
-    #app { overflow-y:auto; }
-  }
   /* ---- Jeu en direct ---- */
-  .accp { background:rgba(111,211,165,.07); border:1px solid rgba(111,211,165,.5); padding:7px 10px; }
+  .accp { background:rgba(111,211,165,.07); border:1px solid rgba(111,211,165,.5); padding:6px 9px; gap:5px; }
   #accBtn.on { background:rgba(111,211,165,.8); color:#08130e; }
   #accBtn.run { background:rgba(111,211,165,.95); color:#08130e; font-variant-numeric:tabular-nums; }
   #accBtn.beat1 { box-shadow:0 0 0 2px #fff inset; }
@@ -121,66 +82,53 @@
   #combos .pill.cmb { background:rgba(245,179,66,.16); }
   #combos .pill.cmb.on { background:rgba(245,179,66,.85); color:#1a1205; }
   #combos .pill.del { background:rgba(229,83,75,.55); }
-  #secs .pill { font-size:13px; padding:7px 14px; }
+  #secs .pill { font-size:12.5px; padding:6px 12px; }
   #sceneBtn.on { background:rgba(245,179,66,.85); color:#1a1205; }
-  #pedPadBtn, #hold { flex-shrink:0; }
-  /* Pas à pas : une seule grande zone ; chaque toucher joue l'accord suivant de la suite. */
-  #stepZone { display:none; height:150px; border-radius:16px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.1);
-    background-image:linear-gradient(to bottom, rgba(255,255,255,.06), rgba(0,0,0,.25));
-    flex-direction:column; align-items:center; justify-content:center; gap:4px; touch-action:none; }
+  #pedPadBtn, #hold, #kmQuickBtn, #fillNowBtn { flex-shrink:0; }
+  #fillNowBtn.flash, #stepFillBtn.flash { background:rgba(245,179,66,.85); color:#1a1205; }
+  /* Pas à pas Pupitre Live : 3 zones horizontales — Rejouer (gauche) | Suivant (centre) | Raccourcis (droite). */
+  #stepDeck { display:none; flex:1; min-height:115px; gap:8px; align-items:stretch; }
+  .stepping #stepDeck { display:flex; }
+  .stepping #chords, .stepping #vars, .stepping #secs { display:none !important; }
+  .step-side-btn { flex:0 0 22%; min-width:86px; border-radius:16px; border:1px solid rgba(245,179,66,.38);
+    background:rgba(245,179,66,.10); background-image:linear-gradient(to bottom, rgba(245,179,66,.16), rgba(0,0,0,.18));
+    color:var(--fg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px; touch-action:none; }
+  .step-side-btn .step-ico { font-size:20px; line-height:1; color:var(--gold); }
+  .step-side-btn b { font:700 13px system-ui; }
+  .step-side-btn small { font:600 10.5px system-ui; color:var(--muted); }
+  .step-side-btn.flash { background-color:rgba(74,144,217,.55); border:2px solid rgba(245,179,66,.95); }
+  #stepZone { flex:1; min-width:0; border-radius:16px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.12);
+    background-image:linear-gradient(to bottom, rgba(255,255,255,.07), rgba(0,0,0,.25));
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px; touch-action:none; }
   #stepZone.flash { background-color:rgba(74,144,217,.55); border:2px solid rgba(245,179,66,.95); }
   #stepZone small { font:700 13px system-ui; color:var(--accent); } #stepZone.flash small { color:#fff; }
-  #stepZone b { font:800 30px system-ui; white-space:nowrap; }
-  .stepping #stepZone { display:flex; } .stepping #chords, .stepping #vars, .stepping #secs { display:none !important; }
-  /* Mode scène : seuls restent les accords, le solo, les combinaisons de sons et les commandes du jeu. */
+  #stepZone b { font:800 clamp(28px, 5.5vh, 50px) system-ui; white-space:nowrap; line-height:1.05; }
+  #stepSide { flex:0 0 18%; min-width:94px; display:flex; flex-direction:column; gap:5px; }
+  .step-side-row { display:flex; gap:5px; flex:1; }
+  .step-act { flex:1; display:flex; align-items:center; justify-content:center; padding:5px 6px; font-size:12.5px; border-radius:12px; }
+  /* Mode scène : tout tient sans scroll dans 100vh, accords en haut + solo bord-à-bord en bas. */
   .scene #scales, .scene #keysMode, .scene #octDn, .scene #octLbl, .scene #octUp, .scene .keyrow,
   .scene #vars, .scene #octPadDn, .scene #octPadLbl, .scene #octPadUp, .scene .setrow,
   .scene #combos .edit, .scene #combos .del, .scene #chordTitle, .scene #scaleTitle { display:none !important; }
   .scene .acc .row .grow { flex:1; }
-  .scene .c { height:84px; } .scene .c b { font-size:20px; }
-  .scene #stepZone { height:240px; } .scene #stepZone b { font-size:40px; }
-  @media (orientation: portrait) {
-    .scene .chords.many .c { height:56px; }
-    .scene .c b.mid { font-size:17px; } .scene .c b.long { font-size:14px; } .scene .c b.xlong { font-size:12px; }
-  }
-  @media (orientation: landscape) {
-    #stepZone { height:calc(100vh - 376px); min-height:150px; }
-    #stepZone b, #stepZone small { writing-mode:vertical-rl; text-orientation:sideways; }
-    #stepZone { flex-direction:row-reverse; }
-    .scene #stepZone { height:calc(100vh - 222px); }
-    .scene .chords { grid-template-rows:repeat(4, clamp(64px, calc((100vh - 262px) / 4), 190px)); }
-    .scene .chords.many { grid-template-rows:repeat(4, clamp(64px, calc((100vh - 262px) / 4), 190px)); }
-    .scene .chords .c b { font-size:min(26px, calc((100vh - 262px) / 4 / 5.2)); }
-    .scene .chords.many .c b.mid, .scene .chords .c b.mid { font-size:min(22px, calc((100vh - 262px) / 4 / 6.4)); }
-    .scene .chords.many .c b.long, .scene .chords .c b.long { font-size:min(19px, calc((100vh - 262px) / 4 / 8.8)); }
-    .scene .chords.many .c b.xlong, .scene .chords .c b.xlong { font-size:min(17px, calc((100vh - 262px) / 4 / 10.6)); }
+  .scene .solo { flex:1.4; min-height:0; }
+  .scene .acc { flex:1; min-height:0; }
+  .scene #stepZone b { font-size:clamp(32px, 6.5vh, 56px); }
+  @media (max-width: 560px) {
+    .pill { padding:5px 8px; font-size:12px; }
+    .topbar, .accp > .row:first-child, .acc > .row:first-child { flex-wrap:wrap; row-gap:5px; }
+    #tabs { flex:1 1 auto; overflow-x:auto; min-width:0; }
+    .step-side-btn { flex:0 0 24%; min-width:74px; }
+    #stepSide { flex:0 0 22%; min-width:78px; }
+    .p b { font-size:11.5px; } .p i { font-size:9px; }
+    .scene .chords.many .c { min-height:46px; }
   }
 </style>
 </head>
 <body>
 <div id="app">
-  <!-- Le solo en haut : une rangée de touches hautes, du grave (à gauche) à l'aigu (à droite), puis ses réglages. -->
-  <div class="card solo">
-    <div id="pads"></div>
-    <div class="row">
-      <span class="tag" style="color:var(--accent)">SOLO</span>
-      <span class="title grow" id="scaleTitle"></span>
-      <button class="pill" id="tSolo"></button>
-      <button class="pill" id="aftSoloBtn" title="Aftertouch (pression ou glisser sur la touche)"></button>
-      <button class="pill" id="pedBtn"></button>
-      <button class="pill" id="octDn">−</button>
-      <span class="lbl" id="octLbl"></span>
-      <button class="pill" id="octUp">+</button>
-    </div>
-    <div class="scroller" id="scales"></div>
-    <div class="scroller" id="keysMode"></div>
-  </div>
-  <div class="row keyrow">
-    <button class="pill on" id="keyBtn"></button>
-    <span id="stacks" class="scroller grow"></span>
-  </div>
-  <!-- Mode scène (cache tout ce qui ne sert pas en jouant) et combinaisons de sons en un toucher. -->
-  <div class="row">
+  <!-- Barre supérieure Scène, Mix, Studio, Transposition et Combinaisons -->
+  <div class="row topbar">
     <button class="pill" id="sceneBtn"></button>
     <button class="pill" id="mixBtn">🎚 Mix</button>
     <button class="pill" id="cfgBtn2">💾</button>
@@ -189,30 +137,17 @@
     <button class="pill" id="trDn">−</button><button class="pill" id="trLbl" style="white-space:nowrap"></button><button class="pill" id="trUp">+</button>
     <span id="combos" class="scroller grow"></span>
   </div>
-  <div class="card acc">
-    <div class="row">
-      <span class="tag" style="color:var(--gold)">ACCORDS</span>
-      <span class="title grow" id="chordTitle"></span>
-      <button class="pill" id="hold"></button>
-      <button class="pill" id="pedPadBtn"></button>
-      <button class="pill" id="tPad"></button>
-      <button class="pill" id="stop">⏹</button>
-    </div>
-    <div class="row"><span class="row grow" id="tabs"></span>
-      <button class="pill" id="octPadDn">−</button>
-      <span class="lbl" id="octPadLbl"></span>
-      <button class="pill" id="octPadUp">+</button></div>
-    <div class="scroller" id="secs"></div>
-    <div class="scroller vars" id="vars"></div>
-    <div class="chords" id="chords"></div>
-    <div id="stepZone"><small id="stepNum"></small><b id="stepName"></b><span class="lbl" id="stepHint"></span></div>
+  <div class="row keyrow">
+    <button class="pill on" id="keyBtn"></button>
+    <span id="stacks" class="scroller grow"></span>
   </div>
-  <!-- Accompagnement : un rythme qui joue l'accord en cours (plaqué ou en arpège), avec basse et batterie. -->
+  <!-- Accompagnement : en haut, juste au-dessus des accords (main gauche). -->
   <div class="card accp">
     <div class="row">
       <span class="tag" style="color:#6fd3a5">RYTHME</span>
       <button class="pill" id="accBtn"></button>
       <button class="pill grow" id="accStyle" style="overflow:hidden;text-overflow:ellipsis"></button>
+      <button class="pill" id="fillNowBtn" title="Break batterie immédiat">⚡ Fill</button>
       <button class="pill" id="bpmDn">−</button>
       <span class="lbl" id="bpmLbl" style="min-width:44px;text-align:center"></span>
       <button class="pill" id="bpmUp">+</button>
@@ -221,6 +156,57 @@
     </div>
     <!-- Rythmes « arrangeur » (Montage / Titan) : intro, variations A–D (un break part au changement), fin. -->
     <div class="row chips" id="secRow" style="display:none"></div>
+  </div>
+  <!-- Zone Main Gauche : Accords (Pas à pas 3 zones OU Grille 8 pads) -->
+  <div class="card acc">
+    <div class="row">
+      <span class="tag" style="color:var(--gold)">ACCORDS</span>
+      <span class="title grow" id="chordTitle"></span>
+      <span class="row grow" id="tabs"></span>
+      <button class="pill" id="hold"></button>
+      <button class="pill" id="pedPadBtn"></button>
+      <button class="pill" id="tPad"></button>
+      <button class="pill" id="stop">⏹</button>
+      <button class="pill" id="octPadDn">−</button>
+      <span class="lbl" id="octPadLbl"></span>
+      <button class="pill" id="octPadUp">+</button>
+    </div>
+    <div class="scroller" id="secs"></div>
+    <div class="scroller vars" id="vars"></div>
+    <div class="chords" id="chords"></div>
+    <div id="stepDeck">
+      <button type="button" id="stepReplay" class="step-side-btn">
+        <span class="step-ico">⟳</span>
+        <b>Rejouer</b>
+        <small>accord actuel</small>
+      </button>
+      <div id="stepZone"><small id="stepNum"></small><b id="stepName"></b><span class="lbl" id="stepHint"></span></div>
+      <div id="stepSide">
+        <div class="step-side-row">
+          <button type="button" class="pill step-act" id="stepBackBtn" title="Accord précédent">◀</button>
+          <button type="button" class="pill step-act" id="stepTopBtn" title="Retour au 1er accord">⟲ 1</button>
+        </div>
+        <button type="button" class="pill step-act" id="stepFillBtn">⚡ Fill</button>
+        <button type="button" class="pill step-act" id="stepGridBtn">▦ 8 Pads</button>
+      </div>
+    </div>
+  </div>
+  <!-- Zone Main Droite : Solo bord-à-bord en bas (octave haute au-dessus, octave basse en dessous, graves à gauche). -->
+  <div class="card solo">
+    <div class="row">
+      <span class="tag" style="color:var(--accent)">SOLO</span>
+      <span class="title grow" id="scaleTitle"></span>
+      <button class="pill grow" id="tSolo" style="text-align:left"></button>
+      <button class="pill" id="kmQuickBtn" title="Basculer Accord / Gamme"></button>
+      <button class="pill" id="aftSoloBtn" title="Aftertouch (pression ou glisser vertical)">AT ✓</button>
+      <button class="pill" id="pedBtn"></button>
+      <button class="pill" id="octDn">−</button>
+      <span class="lbl" id="octLbl"></span>
+      <button class="pill" id="octUp">+</button>
+    </div>
+    <div class="scroller" id="scales"></div>
+    <div class="scroller" id="keysMode"></div>
+    <div id="pads"></div>
   </div>
   <div class="row setrow"><span class="lbl">Toucher</span><button class="pill" id="touch"></button><span class="lbl grow" id="velInfo" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><button class="pill" id="aftBtn"></button><button class="pill" id="calBtn">Étalonner</button></div>
   <div class="row setrow">
@@ -1629,6 +1615,11 @@ function render() { try { renderMix(); } catch (e) {}
   scaleMem.pcs = pcs;
   $("keysMode").innerHTML = [["gamme", "Gamme"], ["sansav", "Sans notes à éviter"], ["accord", "Accord seul"], ["ton", "Tonalité"]]
     .map(([k, l]) => `<button class="pill ${km === k ? "on" : ""}" data-km="${k}">${l}</button>`).join("");
+  if ($("kmQuickBtn")) {
+    const qLbl = { gamme: "Gamme", sansav: "Sans év.", accord: "Accord", ton: "Ton" }[km] || "Gamme";
+    $("kmQuickBtn").textContent = qLbl;
+    $("kmQuickBtn").classList.toggle("on", km === "accord");
+  }
   padNotes = rows;
   const role = pc => { if (!cur) return ""; const x = D.types[cur.t].tones.find(t => t[0] % 12 === (pc - cur.pc + 12) % 12); return x ? x[2] : TENS[(pc - cur.pc + 12) % 12]; };
   // L'orthographe des touches suit l'accord (ses notes, d'après leurs degrés) puis la gamme (une lettre par degré) :
@@ -1642,7 +1633,13 @@ function render() { try { renderMix(); } catch (e) {}
     if (scaleSorted) { const i = scaleSorted.indexOf(pc); if (i >= 0) { const nm = sp[(tl + i) % 7][pc]; if (spellOk(nm)) return nm; } }
     return nameOf(pc);
   };
-  $("pads").innerHTML = rows.map((r, ri) => `<div class="prow">${r.map(n => `<div class="p ${cp.includes(n % 12) ? "ch" : avoid.includes(n % 12) ? "av" : ""}" data-n="${n}"><b>${keyName(n % 12)}</b><i>${role(n % 12)}</i></div>`).join("")}</div>`).join("");
+  const rootRef = cur ? cur.pc : S.root;
+  const padCls = pc => {
+    if (pc === rootRef) return "root";
+    if (cp.includes(pc)) { const rel = (pc - rootRef + 12) % 12; return (rel === 3 || rel === 4 || rel === 7) ? "ch35" : "ch"; }
+    return avoid.includes(pc) ? "av" : "";
+  };
+  $("pads").innerHTML = rows.map((r, ri) => `<div class="prow">${r.map(n => { const pc = ((n % 12) + 12) % 12; return `<div class="p ${padCls(pc)}" data-n="${n}"><b>${keyName(pc)}</b><i>${role(pc)}</i></div>`; }).join("")}</div>`).join("");
   // accords
   const cs = chords();
   const suite = S.tab === "suite" && SUITE.length > 0;
@@ -1650,8 +1647,7 @@ function render() { try { renderMix(); } catch (e) {}
   // Rangées de 4 ; la dernière se partage la largeur (span, plus bas, d'après les accords affichés).
   const stepping = suite && !!S.step;
   $("tabs").innerHTML = SUITE.length ? [["deg", "Degrés"], ["suite", "Ma suite"]].map(([k, l]) => `<button class="pill ${S.tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")
-    + (suite ? `<button class="pill ${stepping ? "on" : ""}" data-step="1">Pas à pas</button>` : "")
-    + (stepping ? `<button class="pill" data-stepgo="back">◀</button><button class="pill" data-stepgo="top">⟲ 1</button>` : "") : "";
+    + (suite ? `<button class="pill ${stepping ? "on" : ""}" data-step="1">Pas à pas</button>` : "") : "";
   document.body.classList.toggle("stepping", stepping);
   // Une longue suite se joue par sections de 8 (Scaler : 4 × 8), en grandes cases ; « Tout » les montre toutes.
   const nSec = suite && cs.length > 8 ? Math.ceil(cs.length / 8) : 0;
@@ -1951,7 +1947,7 @@ document.addEventListener("contextmenu", e => e.preventDefault());
 
 // accords : sonnent tant que le doigt est posé (ou jusqu'au suivant avec « Tenu »)
 let chordPointer = null;
-const chordUp = e => { if (e.pointerId === chordPointer) { chordPointer = null; $("stepZone").classList.remove("flash"); if (!S.hold && !S.accOn) stopChord(true); } };
+const chordUp = e => { if (e.pointerId === chordPointer) { chordPointer = null; $("stepZone").classList.remove("flash"); if ($("stepReplay")) $("stepReplay").classList.remove("flash"); if (!S.hold && !S.accOn) stopChord(true); } };
 document.addEventListener("pointerup", chordUp);
 document.addEventListener("pointercancel", chordUp);
 $("hold").onclick = () => { S.hold = !S.hold; save(); if (!S.hold && chordPointer === null) stopChord(); render(); };
@@ -2249,14 +2245,15 @@ function schedStep(k, baseT, noDrums, P = { c: true, b: true }, maxGate = 0, noS
     for (const [kind, v] of st.evs[k] || []) drum(kind, T, v * drumInt(vel));
   } else if (!noDrums && S.drums) {
     const hasKit = DRUMS.some(d => st[d] && st[d].length);
-    const fillBar = hasKit && !st.nofill && S.fills && acc.bar % 4 === 3 && k >= st.steps - div;
+    const fillBar = hasKit && !st.nofill && ((S.fills && acc.bar % 4 === 3) || acc.manualFill) && k >= st.steps - div;
     if (fillBar) {
       const i = k - (st.steps - div), seq = div === 3 ? ["s", "u", "t"] : ["s", "s", "u", "t"];
       drum(seq[i], T, (0.55 + 0.12 * i) * drumInt(vel));
       if (i === 0) drum("k", T, 0.6 * drumInt(vel));
+      if (k === st.steps - 1 && acc.manualFill) { acc.manualFill = false; acc.manualCrash = true; }
     } else {
       for (const kind of DRUMS) for (const [ks, v] of st[kind] || []) if (ks === k) drum(kind, T, v * drumInt(vel));
-      if (hasKit && !st.nofill && S.fills && k === 0 && acc.bar > 0 && acc.bar % 4 === 0) drum("x", T, 0.55 * drumInt(vel));
+      if (hasKit && !st.nofill && k === 0 && ((S.fills && acc.bar > 0 && acc.bar % 4 === 0) || acc.manualCrash)) { drum("x", T, 0.55 * drumInt(vel)); acc.manualCrash = false; }
     }
   }
   if (!noDrums && k % div === 0) { const bs = barStepsOf(st), nb = Math.max(1, Math.round(bs / div)); const beat = Math.floor((k % bs) / div) + 1; setTimeout(() => showBeat(beat, nb), Math.max(0, (T - ac.currentTime) * 1000)); }
@@ -2326,7 +2323,7 @@ function startAcc() {
   acc.endReq = false; acc.next = null; acc.sec = M ? (M.sec[S.msec] ? S.msec : "A") : null;
   if (M && acc.intro) { const i = ["IA", "IB"].find(x => M.sec[x]); if (i) { acc.next = acc.sec; acc.sec = i; } }
   acc.intro = false;
-  acc.run = true; acc.step = 0; acc.bar = 0; acc.arpI = 0; acc.cOff = 0; acc.cHist = []; acc.lastC = { T: -9, sT: -9, k: -1 };
+  acc.run = true; acc.step = 0; acc.bar = 0; acc.arpI = 0; acc.cOff = 0; acc.cHist = []; acc.lastC = { T: -9, sT: -9, k: -1 }; acc.manualFill = false; acc.manualCrash = false;
   acc.nextT = ac.currentTime + 0.03;
   clearInterval(acc.timer); acc.timer = setInterval(accTick, 20); accTick();
 }
@@ -2578,28 +2575,66 @@ $("tapBtn").addEventListener("pointerdown", () => {
   taps.push(t);
   if (taps.length >= 2) { const d = (taps[taps.length - 1] - taps[0]) / (taps.length - 1); setBpm(60000 / d); }
 });
-// Pas à pas : un toucher n'importe où dans la zone joue l'accord suivant (◀ revient d'un accord, ⟲ repart du premier).
+// Pas à pas : 3 zones — Rejouer (gauche) | Accord suivant (centre) | Raccourcis (droite : ◀, ⟲ 1, ⚡ Fill, ▦ 8 Pads).
 let stepIdx = -1;
-$("stepZone").addEventListener("pointerdown", e => {
+function playStepAt(idx, el, e) {
   const cs = chords(); if (!cs.length) return;
-  stepIdx = (stepIdx + 1) % cs.length;
+  stepIdx = ((idx % cs.length) + cs.length) % cs.length;
   chordPointer = e.pointerId;
   const c = cs[stepIdx];
   cur = { pc: c.pc, l: c.l, t: c.t, b: c.b, v: c.v, i: c.i }; selS = null;
   S.sec = Math.floor(c.i / 8);
-  const el = $("stepZone"); el.classList.add("flash");
+  el.classList.add("flash");
   const cv = touchVel(el, e.clientY, e); e.__vel = cv;
   chordPlay(c, cv); render();
   const mine = chordVoices;
   measureHit(performance.now(), e, v => { if (chordVoices === mine) mine.forEach(x => x.setVel(v / cv)); });
+}
+$("stepZone").addEventListener("pointerdown", e => {
+  const cs = chords(); if (!cs.length) return;
+  playStepAt(stepIdx + 1, $("stepZone"), e);
+});
+$("stepReplay").addEventListener("pointerdown", e => {
+  const cs = chords(); if (!cs.length) return;
+  const idx = cur ? cur.i : (stepIdx >= 0 ? stepIdx : 0);
+  playStepAt(idx, $("stepReplay"), e);
+});
+$("stepBackBtn").addEventListener("click", () => {
+  const cs = chords(); if (!cs.length) return;
+  stepIdx = cur ? Math.max(0, cur.i - 1) : 0;
+  const c = cs[stepIdx];
+  cur = { pc: c.pc, l: c.l, t: c.t, b: c.b, v: c.v, i: c.i }; selS = null; S.sec = Math.floor(c.i / 8);
+  if (acc.run) chordPlay(c, 0.85);
+  render();
+});
+$("stepTopBtn").addEventListener("click", () => {
+  stopChord(); pedOff(); stepIdx = -1; cur = null; selS = null; render();
+});
+$("stepGridBtn").addEventListener("click", () => { S.step = false; save(); render(); });
+function triggerFill() {
+  const flashBtn = el => { if (!el) return; el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 350); };
+  flashBtn($("fillNowBtn")); flashBtn($("stepFillBtn"));
+  if (!acc.run) {
+    if (!S.accOn) { S.accOn = true; stopChord(); audio(); preload(); if (cur) startAcc(); renderAcc(); }
+    return;
+  }
+  const M = STYLES[S.style] && STYLES[S.style].m;
+  if (M && acc.sec !== "END") {
+    const x = S.msec && M.sec[S.msec] ? S.msec : "A";
+    const fl = fillFor(M, x), bs = barStepsOf(style());
+    if (fl && !String(acc.sec).startsWith("F")) { const pos = acc.step % bs; acc.sec = fl; acc.step = pos; acc.next = x; acc.arpI = 0; acc.cOff = 0; renderSec(); }
+  } else {
+    acc.manualFill = true;
+  }
+}
+$("fillNowBtn").addEventListener("click", triggerFill);
+$("stepFillBtn").addEventListener("click", triggerFill);
+if ($("kmQuickBtn")) $("kmQuickBtn").addEventListener("click", () => {
+  S.keysMode = S.keysMode === "accord" ? "gamme" : "accord";
+  save(); render();
 });
 $("tabs").addEventListener("click", e => {
   if (e.target.closest("[data-step]")) { S.step = !S.step; stepIdx = cur ? cur.i : -1; save(); render(); return; }
-  const g = e.target.closest("[data-stepgo]");
-  if (g) { stopChord(); pedOff();
-    if (g.dataset.stepgo === "top") { stepIdx = -1; cur = null; }
-    else { stepIdx = Math.max(-1, stepIdx - 2); cur = null; }   // le prochain toucher rejoue l'accord d'avant
-    selS = null; render(); return; }
 });
 $("secs").addEventListener("click", e => { const b = e.target.closest("[data-sec]"); if (!b) return; S.sec = +b.dataset.sec; save(); render(); });
 $("pedPadBtn").onclick = () => { S.pedPad = !S.pedPad; if (!S.pedPad) pedOff(); save(); render(); };
