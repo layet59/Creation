@@ -691,62 +691,62 @@ const SY = (() => {
     cordes2: { name: "Cordes lentes", cat: "Cordes", o: [O("warm", { uni: 5, det: 12 })], f: { t: "lp24", cut: 2800, env: .15 }, fe: [1, 1, .6, 1], ae: [1, 1, .92, 1.6], l1: { rate: 4.8, delay: .8, pitch: 5 }, fx: { cho: .5, rev: .45, rsz: .7 } },
     // Cuivres
     fusionbrass: { name: "Fusion · Soft Brass Lead (AT)", cat: "Cuivres", mode: "legato", glide: .048,
-      o: [O("warm", { uni: 2, det: 7, spr: .45, lvl: .72 }), O("hollow", { fine: 4, lvl: .34 }), O("soft", { oct: -1, fine: -3, lvl: .24 })],
+      o: [O("warm", { uni: 2, det: 7, spr: .45, lvl: .72 }), O("hollow", { fine: 4, lvl: .34 }), O("soft", { fine: -5, lvl: .26 })],
       noise: .032, ncol: .75, f: { t: "lp24", cut: 780, res: .16, key: .58, env: .38, vel: .52, drive: .14 },
       fe: [.055, .55, .48, .32], ae: [.032, .35, .88, .28], pe: { amt: -.18, t: .055 },
-      at: { pitch: 38, rate: 5.0, rateMax: 5.7, cut: 1750, amp: .28 },
+      at: { pitch: 18, rate: 3.9, rateMax: 4.5, cut: 1750, amp: .28 },
       fx: { cho: .28, chr: .35, chd: .4, dly: .18, dlt: .34, dlf: .26, dpp: 1, rev: .38, rsz: .68 } },
     fusionflugel: { name: "Fusion · Velvet Flugel Brass (AT)", cat: "Cuivres", mode: "legato", glide: .058,
-      o: [O("soft", { uni: 2, det: 5, spr: .35, lvl: .78 }), O("hollow", { fine: 3, lvl: .42 }), O("triangle", { oct: 1, fine: -4, lvl: .10 })],
+      o: [O("soft", { uni: 2, det: 5, spr: .35, lvl: .78 }), O("hollow", { fine: 3, lvl: .42 }), O("triangle", { fine: -4, lvl: .18 })],
       noise: .045, ncol: .85, f: { t: "lp12", cut: 680, res: .12, key: .55, env: .34, vel: .58, drive: .10 },
       fe: [.065, .5, .52, .3], ae: [.04, .35, .9, .32], pe: { amt: -.22, t: .065 },
-      at: { pitch: 34, rate: 4.8, rateMax: 5.5, cut: 1500, amp: .30 },
+      at: { pitch: 16, rate: 3.8, rateMax: 4.3, cut: 1500, amp: .30 },
       fx: { cho: .18, chr: .3, chd: .3, dly: .14, dlt: .38, dlf: .22, dpp: 1, rev: .44, rsz: .72 } },
     fusioncs80: { name: "Fusion · CS-80 Brass Solo (AT)", cat: "Cuivres", mode: "poly", glide: .03,
-      o: [O("saw", { uni: 2, det: 8, spr: .55, lvl: .62 }), O("pulse", { pw: .34, fine: 6, lvl: .42 }), O("warm", { oct: -1, fine: -5, lvl: .22 })],
+      o: [O("saw", { uni: 2, det: 8, spr: .55, lvl: .62 }), O("pulse", { pw: .34, fine: 6, lvl: .42 }), O("warm", { fine: -6, lvl: .26 })],
       noise: .02, ncol: .7, f: { t: "lp24", cut: 850, res: .20, key: .55, env: .42, vel: .65, drive: .12 },
       fe: [.08, .65, .48, .45], ae: [.045, .45, .86, .52], pe: { amt: -.14, t: .05 },
-      at: { pitch: 42, rate: 5.1, rateMax: 5.8, cut: 2100, amp: .28 },
+      at: { pitch: 20, rate: 4.0, rateMax: 4.6, cut: 2100, amp: .28 },
       fx: { cho: .35, chr: .35, chd: .45, dly: .15, dlt: .36, dlf: .25, dpp: 1, rev: .48, rsz: .78 } },
     cuivres80: { name: "Cuivres 80", cat: "Cuivres", o: [O("saw", { uni: 2, det: 10 }), O("saw", { fine: 8, lvl: .5 })], f: { t: "lp24", cut: 900, res: .15, env: .5, vel: .6 }, fe: [.08, .5, .45, .3], ae: [.04, .3, .85, .3], fx: { cho: .3, rev: .3 } },
     obxbrass: { name: "Cuivres OB", cat: "Cuivres", o: [O("saw", { fine: -7 }), O("saw", { fine: 7 })], f: { t: "lp12", cut: 1100, res: .1, env: .45, vel: .5 }, fe: [.12, .6, .5, .4], ae: [.06, .4, .85, .35], pe: { amt: -.3, t: .08 }, fx: { cho: .25, rev: .3 } },
     cuivredoux: { name: "Cuivre feutré solo", cat: "Cuivres", mode: "legato", glide: .05, o: [O("warm"), O("pulse", { pw: .3, lvl: .25, fine: 4 })], noise: .03, f: { t: "lp12", cut: 900, env: .4, vel: .7 }, fe: [.06, .4, .5, .2], ae: [.04, .3, .85, .2], l1: { rate: 5.2, delay: .45, pitch: 12 }, fx: { rev: .3 } },
-    // Leads — Collection Wired Lead / Cory Henry (KingKORG Lingus : cutoff bas & velouté, zéro post-drive criard, legato + AT)
+    // Leads — Collection Wired Lead / Cory Henry (KingKORG Lingus : mono-octave, cutoff bas & velouté, legato + AT)
     lingus: { name: "Wired Lead · KingKORG Lingus (AT)", cat: "Leads", mode: "legato", glide: .048,
-      o: [O("warm", { lvl: .78 }), O("soft", { fine: 5, lvl: .56 }), O("hollow", { oct: -1, fine: -4, lvl: .24 })],
-      sub: .16, f: { t: "lp24", cut: 460, res: .22, key: .52, env: .22, vel: .40, drive: .10 },
+      o: [O("warm", { lvl: .80 }), O("soft", { fine: 5, lvl: .56 }), O("hollow", { fine: -5, lvl: .28 })],
+      f: { t: "lp24", cut: 460, res: .22, key: .52, env: .22, vel: .40, drive: .10 },
       fe: [.012, .30, .35, .22], ae: [.006, .25, .92, .18],
-      at: { pitch: 38, rate: 5.2, rateMax: 6.0, cut: 1450, amp: .22 },
+      at: { pitch: 18, rate: 4.0, rateMax: 4.6, cut: 1450, amp: .22 },
       fx: { drive: 0, cho: .14, chr: .3, chd: .3, dly: .18, dlt: .32, dlf: .24, dpp: 1, rev: .28, rsz: .55 } },
     corymoog: { name: "Wired · Dark Moog Velvet (AT)", cat: "Leads", mode: "legato", glide: .058,
-      o: [O("warm", { lvl: .82 }), O("warm", { fine: 7, lvl: .58 }), O("hollow", { oct: -1, fine: -5, lvl: .38 })],
-      sub: .26, f: { t: "lp24", cut: 360, res: .26, key: .48, env: .24, vel: .42, drive: .14 },
+      o: [O("warm", { lvl: .84 }), O("warm", { fine: 7, lvl: .58 }), O("hollow", { fine: -6, lvl: .34 })],
+      f: { t: "lp24", cut: 360, res: .26, key: .48, env: .24, vel: .42, drive: .14 },
       fe: [.014, .36, .30, .24], ae: [.008, .28, .90, .20],
-      at: { pitch: 36, rate: 5.0, rateMax: 5.8, cut: 1350, amp: .20 },
+      at: { pitch: 17, rate: 3.9, rateMax: 4.5, cut: 1350, amp: .20 },
       fx: { drive: 0, dly: .16, dlt: .35, dlf: .24, dpp: 1, rev: .26, rsz: .52 } },
     coryscream: { name: "Wired · Wurly-Saw Hybrid (AT)", cat: "Leads", mode: "legato", glide: .044,
-      o: [O("soft", { lvl: .78 }), O("warm", { fine: 5, lvl: .58 }), O("triangle", { oct: -1, lvl: .24 })],
+      o: [O("soft", { lvl: .80 }), O("warm", { fine: 5, lvl: .58 }), O("triangle", { fine: -4, lvl: .24 })],
       fm: .07, f: { t: "lp24", cut: 540, res: .20, key: .54, env: .24, vel: .48, drive: .12 },
       fe: [.006, .24, .40, .20], ae: [.005, .24, .90, .18],
-      at: { pitch: 40, rate: 5.3, rateMax: 6.2, cut: 1600, amp: .24 },
+      at: { pitch: 19, rate: 4.1, rateMax: 4.7, cut: 1600, amp: .24 },
       fx: { drive: 0, cho: .18, chr: .35, chd: .32, dly: .18, dlt: .32, dlf: .24, dpp: 1, rev: .28, rsz: .56 } },
     corysquare: { name: "Wired · Hollow Vocal Square (AT)", cat: "Leads", mode: "legato", glide: .054,
-      o: [O("hollow", { lvl: .85 }), O("triangle", { fine: 4, lvl: .42 }), O("sine", { oct: 1, lvl: .10 })],
+      o: [O("hollow", { lvl: .86 }), O("triangle", { fine: 4, lvl: .44 }), O("sine", { fine: -3, lvl: .14 })],
       f: { t: "lp24", cut: 580, res: .18, key: .52, env: .16, vel: .38, drive: .06 },
       fe: [.016, .32, .48, .24], ae: [.010, .25, .92, .20],
-      at: { pitch: 36, rate: 5.0, rateMax: 5.8, cut: 1200, amp: .22 },
+      at: { pitch: 17, rate: 3.9, rateMax: 4.4, cut: 1200, amp: .22 },
       fx: { drive: 0, cho: .18, chr: .32, chd: .30, dly: .18, dlt: .36, dlf: .24, dpp: 1, rev: .32, rsz: .62 } },
     coryfunk: { name: "Wired · Warm Oberheim Vocal (AT)", cat: "Leads", mode: "legato", glide: .042,
-      o: [O("warm", { lvl: .76 }), O("pulse", { pw: .34, fine: 6, lvl: .44 }), O("soft", { oct: -1, lvl: .26 })],
+      o: [O("warm", { lvl: .78 }), O("pulse", { pw: .34, fine: 6, lvl: .44 }), O("soft", { fine: -5, lvl: .26 })],
       f: { t: "lp24", cut: 420, res: .34, key: .50, env: .26, vel: .46, drive: .14 },
       fe: [.010, .26, .36, .20], ae: [.005, .22, .90, .16],
-      at: { pitch: 42, rate: 5.4, rateMax: 6.3, cut: 1550, amp: .22 },
+      at: { pitch: 20, rate: 4.1, rateMax: 4.7, cut: 1550, amp: .22 },
       fx: { drive: 0, pha: .10, phr: .22, dly: .15, dlt: .30, dlf: .22, dpp: 1, rev: .24, rsz: .50 } },
     coryorgan: { name: "Wired · Gospel B3-Moog Warm (AT)", cat: "Leads", mode: "legato", glide: .036,
-      o: [O("organ", { lvl: .72 }), O("warm", { fine: 5, lvl: .54 }), O("sine", { oct: -1, lvl: .30 })],
+      o: [O("organ", { lvl: .74 }), O("warm", { fine: 5, lvl: .54 }), O("sine", { fine: -4, lvl: .26 })],
       f: { t: "lp24", cut: 560, res: .16, key: .48, env: .18, vel: .36, drive: .14 },
       fe: [.006, .22, .46, .18], ae: [.005, .20, .94, .14],
-      at: { pitch: 34, rate: 6.0, rateMax: 7.0, cut: 1300, amp: .22 },
+      at: { pitch: 16, rate: 4.2, rateMax: 4.8, cut: 1300, amp: .22 },
       fx: { drive: 0, cho: .38, chr: .55, chd: .45, dly: .12, dlt: .32, dlf: .18, dpp: 1, rev: .26, rsz: .54 } },
     leadmoog: { name: "Lead Moog", cat: "Leads", mode: "legato", glide: .06, o: [O("saw"), O("saw", { fine: 9, lvl: .6 }), O("square", { on: 1, oct: -1, lvl: .4 })], f: { t: "lp24", cut: 1200, res: .35, env: .35, vel: .4 }, fe: [.01, .4, .4, .3], ae: [.005, .3, .85, .2], l1: { rate: 5.5, delay: .5, pitch: 10 }, fx: { dly: .2, dlt: .32, rev: .2 } },
     leadsquare: { name: "Lead carré PWM", cat: "Leads", mode: "legato", glide: .04, o: [O("pulse", { pw: .5 })], f: { t: "lp12", cut: 3000, env: .2 }, ae: [.005, .2, .9, .15], l1: { rate: 5, delay: .4, pitch: 10 }, l2: { rate: .6, pw: .5 }, fx: { dly: .25, dlt: .38, rev: .25 } },
@@ -785,7 +785,7 @@ const SY = (() => {
     sciencefic: { name: "Science-fiction", cat: "Ambiances", o: [O("square"), O("saw", { semi: 7, lvl: .5 })], fm: .2, f: { t: "lp24", cut: 1500, res: .6 }, l1: { w: "square", rate: 8, delay: 0, cut: .4 }, l2: { rate: .2, pitch: 30 }, ae: [.3, 1, .9, 1.5], fx: { pha: .5, dly: .4, rev: .5 } },
     drone: { name: "Bourdon", cat: "Ambiances", o: [O("saw", { oct: -1, uni: 3, det: 6 }), O("saw", { semi: 7, lvl: .4 })], sub: .3, f: { t: "lp24", cut: 600, res: .4 }, l2: { rate: .05, cut: .5 }, ae: [2, 1, 1, 3], fx: { pha: .4, rev: .6, rsz: 1 } },
   };
-  const LV = {"bp_minimoog": 0.61, "bp_sub37": 0.63, "bp_lately": 2.35, "bp_juno": 1.08, "bp_sh101": 1.15, "bp_prophet": 1.08, "lingus": 1.72, "corymoog": 1.85, "coryscream": 1.65, "corysquare": 1.75, "coryfunk": 1.78, "coryorgan": 1.62, "fusionbrass": 1.38, "fusionflugel": 1.52, "fusioncs80": 1.15, "jupiter": 1.161, "soie": 0.813, "eveil": 1.189, "verre": 0.989, "choeur": 1.274, "sombre": 0.741, "cordes": 0.933, "cordes2": 0.902, "cuivres80": 0.891, "obxbrass": 0.933, "cuivredoux": 1.622, "leadmoog": 1.334, "leadsquare": 1.259, "leadsync": 0.603, "flutesyn": 1.862, "lead_vangelis": 0.851, "bassemoog": 1.135, "basse303": 1.047, "bassefm": 1.059, "bassesub": 0.556, "reese": 0.596, "pluck": 0.861, "harpe": 1.531, "arpcristal": 1.496, "stab": 0.661, "fmep": 0.624, "orgue": 0.617, "clavi": 4.169, "cloches": 1.084, "vibra": 1.585, "kalimba": 1.303, "nuage": 2.541, "vent": 10.0, "sciencefic": 0.785, "drone": 1.396};   // niveaux mesurés (−18 dB efficaces, crêtes ≤ −2 dB)
+  const LV = {"bp_minimoog": 0.61, "bp_sub37": 0.63, "bp_lately": 2.35, "bp_juno": 1.08, "bp_sh101": 1.15, "bp_prophet": 1.08, "lingus": 0.52, "corymoog": 0.50, "coryscream": 0.58, "corysquare": 0.70, "coryfunk": 0.50, "coryorgan": 0.56, "fusionbrass": 0.97, "fusionflugel": 1.18, "fusioncs80": 0.99, "jupiter": 1.161, "soie": 0.813, "eveil": 1.189, "verre": 0.989, "choeur": 1.274, "sombre": 0.741, "cordes": 0.933, "cordes2": 0.902, "cuivres80": 0.891, "obxbrass": 0.933, "cuivredoux": 1.622, "leadmoog": 1.334, "leadsquare": 1.259, "leadsync": 0.603, "flutesyn": 1.862, "lead_vangelis": 0.851, "bassemoog": 1.135, "basse303": 1.047, "bassefm": 1.059, "bassesub": 0.556, "reese": 0.596, "pluck": 0.861, "harpe": 1.531, "arpcristal": 1.496, "stab": 0.661, "fmep": 0.624, "orgue": 0.617, "clavi": 4.169, "cloches": 1.084, "vibra": 1.585, "kalimba": 1.303, "nuage": 2.541, "vent": 10.0, "sciencefic": 0.785, "drone": 1.396};   // niveaux mesurés (−18 dB efficaces, crêtes ≤ −2 dB)
   for (const k in FACT) FACT[k] = norm(FACT[k]);
   for (const k in LV) FACT[k].lvl *= LV[k];
   // Les sons à moi : dans le navigateur (même adresse pour la page Synthé et Création), clé « synthe-sons ».
@@ -1490,13 +1490,13 @@ const play0 = (n, vel, id, bus, withMod) => {
   let mod = null;
   if (withMod && !nativeAt) {
     const dl = ac.createDelay(0.02); dl.delayTime.value = 0.004;
-    const lfo = ac.createOscillator(); lfo.frequency.value = 5.5;
+    const lfo = ac.createOscillator(); lfo.frequency.value = 4.1;
     const lg = ac.createGain(); lg.gain.value = 0;
     lfo.connect(lg); lg.connect(dl.delayTime); lfo.start();
     const sw = ac.createGain(); sw.gain.value = 1;          // un léger gonflement du volume avec la pression
     vg.connect(dl); dl.connect(sw); sw.connect(tgt);
-    // 0,0009 s d'amplitude à 5,5 Hz ≈ ±50 cents (un vibrato large) au maximum.
-    mod = { set(a) { const t = ac.currentTime; lg.gain.setTargetAtTime(a * 0.0009, t, 0.06); sw.gain.setTargetAtTime(1 + 0.25 * a, t, 0.08); },
+    // 0,00042 s d'amplitude à 4,1 Hz ≈ ±18 cents (vibrato musical maîtrisé) au maximum.
+    mod = { set(a) { const t = ac.currentTime; lg.gain.setTargetAtTime(a * 0.00042, t, 0.06); sw.gain.setTargetAtTime(1 + 0.25 * a, t, 0.08); },
       end(ms) { setTimeout(() => { try { lfo.stop(); } catch (e) {} lfo.disconnect(); sw.disconnect(); }, ms || 4000); } };
   } else vg.connect(tgt);
   const v = syP ? syP.on(n, vel, AT, vg) : id.startsWith("hq:") && HQ[id.slice(3)] ? hqVoice(n, vel, id.slice(3), vg)
