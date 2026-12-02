@@ -370,13 +370,13 @@ if (S.vDrum == null) S.vDrum = 70;
 if (S.drumPlay == null) S.drumPlay = 50;
 // État du Mixer pro type Logic Pro : tranche complète (EQ, comp, chaleur, chorus, pan, mute/solo, envois réverb & delay) + Master/Aux.
 const MX_DEF = {
-  pad:    { pan: 0, mute: false, solo: false, eqOn: false, hp: 0, lo: 0, mid: 0, midF: 1000, hi: 0, compOn: false, comp: 40, drive: 0, cho: 0, rev: 100, dly: 0 },
-  solo:   { pan: 0, mute: false, solo: false, eqOn: false, hp: 0, lo: 0, mid: 0, midF: 1200, hi: 0, compOn: false, comp: 40, drive: 0, cho: 0, rev: 100, dly: 0 },
-  bass:   { pan: 0, mute: false, solo: false, eqOn: false, hp: 0, lo: 0, mid: 0, midF: 750,  hi: 0, compOn: false, comp: 45, drive: 0, cho: 0, rev: 15,  dly: 0 },
-  drum:   { pan: 0, mute: false, solo: false, eqOn: false, hp: 0, lo: 0, mid: 0, midF: 900,  hi: 0, compOn: false, comp: 45, drive: 0, cho: 0, rev: 35,  dly: 0 },
-  master: { mute: false, eqOn: false, lo: 0, mid: 0, hi: 0, comp: "soft" },
+  pad:    { pan: 0, mute: false, solo: false, eqOn: false, hp: 0, lo: 0, mid: 0, midF: 1000, hi: 0, compOn: false, comp: 40, drive: 0, cho: 0, rev: 35,  dly: 0 },
+  solo:   { pan: 0, mute: false, solo: false, eqOn: false, hp: 0, lo: 0, mid: 0, midF: 1200, hi: 0, compOn: false, comp: 40, drive: 0, cho: 0, rev: 30,  dly: 0 },
+  bass:   { pan: 0, mute: false, solo: false, eqOn: false, hp: 0, lo: 0, mid: 0, midF: 750,  hi: 0, compOn: false, comp: 45, drive: 0, cho: 0, rev: 10,  dly: 0 },
+  drum:   { pan: 0, mute: false, solo: false, eqOn: false, hp: 0, lo: 0, mid: 0, midF: 900,  hi: 0, compOn: false, comp: 45, drive: 0, cho: 0, rev: 20,  dly: 0 },
+  master: { mute: false, eqOn: false, lo: 0, mid: 0, hi: 0, comp: "off" },
   revType: "studio",
-  dly:    { div: 0.75, fb: 0.35, tone: 3200, level: 0.65 }
+  dly:    { div: 0.75, fb: 0.35, tone: 3200, level: 0.45 }
 };
 function normMx() {
   if (!S.mx || typeof S.mx !== "object") S.mx = {};
@@ -888,17 +888,18 @@ let CH = {}, liveRevConv = null, liveRevCur = "", liveDly = null, masterLiveAn =
 // ses notes un peu à l'avance pour qu'elles tombent pile en mesure.
 let AT = 0;
 const REV_ROOMS = {
-  studio: { n: "Studio", dur: 2.2, pre: 0.016, damp: 0.60, gain: 1.85 },
-  room:   { n: "Salle",  dur: 1.1, pre: 0.008, damp: 0.48, gain: 1.95 },
-  hall:   { n: "Cathéd.",dur: 3.4, pre: 0.024, damp: 0.68, gain: 1.65 },
-  plate:  { n: "Plate",  dur: 1.6, pre: 0.004, damp: 0.30, gain: 1.75 }
+  studio: { n: "Studio", dur: 2.2, pre: 0.016, damp: 0.60, gain: 0.62 },
+  room:   { n: "Salle",  dur: 1.1, pre: 0.008, damp: 0.48, gain: 0.68 },
+  hall:   { n: "Cathéd.",dur: 3.4, pre: 0.024, damp: 0.68, gain: 0.55 },
+  plate:  { n: "Plate",  dur: 1.6, pre: 0.004, damp: 0.30, gain: 0.58 }
 };
 const drvCurves = new Map();
 function makeDrvCurve(pct) {
   const k = Math.round(pct / 5) * 5;
   if (k <= 0) return null;
   if (drvCurves.has(k)) return drvCurves.get(k);
-  const n = 1024, cv = new Float32Array(n), amt = 1 + (k / 100) * 7, dn = Math.tanh(amt);
+  // Compensation de niveau pour que la saturation réchauffe sans faire exploser le volume de la tranche.
+  const n = 1024, cv = new Float32Array(n), amt = 1 + (k / 100) * 4, dn = Math.tanh(amt) * Math.pow(amt, 0.55);
   for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(amt * x) / dn; }
   drvCurves.set(k, cv); return cv;
 }
@@ -928,15 +929,15 @@ function updateLiveDelay() {
   liveDly.dR.delayTime.setTargetAtTime(sec, now, 0.02);
   liveDly.fbG.gain.setTargetAtTime(Math.max(0, Math.min(0.82, d.fb ?? 0.35)), now, 0.02);
   liveDly.lp.frequency.setTargetAtTime(Math.max(400, Math.min(12000, d.tone || 3200)), now, 0.02);
-  liveDly.out.gain.setTargetAtTime(Math.max(0, Math.min(1.2, (d.level ?? 0.65) * 0.75)), now, 0.02);
+  liveDly.out.gain.setTargetAtTime(Math.max(0, Math.min(0.9, (d.level ?? 0.45) * 0.45)), now, 0.02);
 }
 function audio() {
   if (ac) return;
   ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
   mBusComp = ac.createDynamicsCompressor();
   // Chaîne de mastering studio : passe-haut 42 Hz, EQ Master pilotable (chaleur 160 Hz, présence 2,6 kHz, brillance 8 kHz),
-  // filtre d'air 15,5 kHz, compresseur bus, Volume général et limiteur à anticipation.
-  mBusComp.threshold.value = -15; mBusComp.knee.value = 8; mBusComp.ratio.value = 2.8; mBusComp.attack.value = 0.015; mBusComp.release.value = 0.18;
+  // filtre d'air 15,5 kHz, compresseur bus (désactivé par défaut), Volume général et protection anti-écrêtage transparente.
+  mBusComp.threshold.value = 0; mBusComp.knee.value = 8; mBusComp.ratio.value = 1; mBusComp.attack.value = 0.015; mBusComp.release.value = 0.18;
   master = ac.createGain(); master.gain.value = 0.85;
   const eqHp = ac.createBiquadFilter(); eqHp.type = "highpass"; eqHp.frequency.value = 42; eqHp.Q.value = 0.7;
   mEqLo = ac.createBiquadFilter(); mEqLo.type = "lowshelf"; mEqLo.frequency.value = 160; mEqLo.gain.value = 1.2;
@@ -946,7 +947,7 @@ function audio() {
   master.connect(eqHp); eqHp.connect(mEqLo); mEqLo.connect(mEqMid); mEqMid.connect(mEqHi); mEqHi.connect(eqAir); eqAir.connect(mBusComp);
   boost = ac.createGain();
   const lim = ac.createDynamicsCompressor();
-  lim.threshold.value = -6; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.25;
+  lim.threshold.value = -1; lim.knee.value = 0.5; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.06;
   const clip = ac.createWaveShaper(), N = 2048, cv = new Float32Array(N);
   for (let i = 0; i < N; i++) { const x = i / (N - 1) * 2 - 1, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.95 ? a : 0.95 + 0.05 * Math.tanh((a - 0.95) / 0.05)); }
   clip.curve = cv; clip.oversample = "2x";
@@ -1019,15 +1020,14 @@ function audio() {
   chPad = CH.pad.choG; chSolo = CH.solo.choG;
   mix(); preload();
 }
-// Solo : jusqu'à 100 comme avant (×0,6) ; de 100 à 200, un renfort jusqu'à ×1,5 (+8 dB) pour les sons doux ou
-// percussifs (clavinet, cloches), que le limiteur de sortie garde sans saturer.
-const soloGain = () => S.vSolo <= 100 ? S.vSolo / 100 * 0.6 : 0.6 * (1 + 1.5 * (S.vSolo - 100) / 100);
+// Solo : équilibré à 0,95 à 100 % ; de 100 à 200, un renfort progressif jusqu'à ×1,9 pour les sons très doux.
+const soloGain = () => S.vSolo <= 100 ? S.vSolo / 100 * 0.95 : 0.95 * (1 + (S.vSolo - 100) / 100);
 function mix() {
   if (!ac) return;
   const mx = normMx(), now = ac.currentTime;
   const anySolo = ["pad", "solo", "bass", "drum"].some(k => mx[k].solo);
   const chOf = id => (SOUNDS[id] && SOUNDS[id].ch) || 0;
-  const nom = { pad: S.vPad / 100 * 1.2, solo: soloGain(), bass: S.vBass / 100 * 3.3, drum: S.vDrum / 100 * 0.55 };
+  const nom = { pad: S.vPad / 100 * 0.85, solo: soloGain(), bass: S.vBass / 100 * 1.45, drum: S.vDrum / 100 * 0.85 };
   for (const k of ["pad", "solo", "bass", "drum"]) {
     const c = mx[k], b = CH[k]; if (!b) continue;
     const aud = !c.mute && (!anySolo || c.solo);
@@ -1038,33 +1038,34 @@ function mix() {
     b.eqHi.gain.setTargetAtTime(c.eqOn ? c.hi : 0, now, 0.015);
     const dk = Math.round((c.drive || 0) / 5) * 5;
     if (b.lastDrv !== dk) { b.drv.curve = makeDrvCurve(dk); b.lastDrv = dk; }
-    b.cmp.threshold.setTargetAtTime(c.compOn ? -8 - 0.24 * (c.comp || 40) : 0, now, 0.015);
-    b.cmp.ratio.setTargetAtTime(c.compOn ? 1.5 + 0.065 * (c.comp || 40) : 1, now, 0.015);
-    b.mkup.gain.setTargetAtTime(c.compOn ? 1 + 0.006 * (c.comp || 40) : 1, now, 0.015);
+    b.cmp.threshold.setTargetAtTime(c.compOn ? -10 - 0.18 * (c.comp || 40) : 0, now, 0.015);
+    b.cmp.ratio.setTargetAtTime(c.compOn ? 1.5 + 0.04 * (c.comp || 40) : 1, now, 0.015);
+    b.mkup.gain.setTargetAtTime(c.compOn ? 1 + 0.0025 * (c.comp || 40) : 1, now, 0.015);
     b.fader.gain.setTargetAtTime(aud ? nom[k] : 0, now, 0.015);
     if (b.pan) b.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, c.pan || 0)), now, 0.015);
-    b.revG.gain.setTargetAtTime((c.rev ?? 100) / 100, now, 0.015);
+    b.revG.gain.setTargetAtTime((c.rev ?? 35) / 100, now, 0.015);
     b.dlyG.gain.setTargetAtTime((c.dly || 0) / 100, now, 0.015);
     const sndCh = k === "pad" ? chOf(S.tPad) : k === "solo" ? chOf(S.tSolo) : 0;
-    const chVal = Math.min(1.3, sndCh * 0.8 + (c.cho || 0) / 100 * 0.9);
+    const chVal = Math.min(0.65, sndCh * 0.45 + (c.cho || 0) / 100 * 0.45);
     b.choG.gain.setTargetAtTime(chVal, now, 0.015);
   }
   buildRevIR(mx.revType);
-  revSend.gain.setTargetAtTime(S.vRev / 100 * 0.9, now, 0.015);
+  revSend.gain.setTargetAtTime(S.vRev / 100 * 0.48, now, 0.015);
   updateLiveDelay();
   const ms = mx.master;
   if (mEqLo) mEqLo.gain.setTargetAtTime(1.2 + (ms.eqOn ? ms.lo : 0), now, 0.015);
   if (mEqMid) mEqMid.gain.setTargetAtTime(1.4 + (ms.eqOn ? ms.mid : 0), now, 0.015);
   if (mEqHi) mEqHi.gain.setTargetAtTime(ms.eqOn ? ms.hi : 0, now, 0.015);
   if (mBusComp) {
-    const cm = ms.comp || "soft";
+    const cm = ms.comp || "off";
     mBusComp.threshold.setTargetAtTime(cm === "off" ? 0 : cm === "punch" ? -19 : -15, now, 0.02);
     mBusComp.ratio.setTargetAtTime(cm === "off" ? 1 : cm === "punch" ? 4.2 : 2.8, now, 0.02);
     mBusComp.attack.setTargetAtTime(cm === "punch" ? 0.01 : 0.015, now, 0.02);
   }
   const mMute = ms.mute ? 0 : 1;
-  // ×0,7 : le compresseur rattrape lui-même le volume ; limiteur en sortie protège les transitoires.
-  boost.gain.setTargetAtTime(mMute * 0.7 * (1 + 3 * Math.pow(S.vMax / 100, 1.3)), now, 0.015);
+  // Fader Master linéaire/doux sans sur-amplification : garde une bonne réserve avant le limiteur de sécurité,
+  // pour éviter qu'une piste plus forte n'écrase ou n'étouffe les autres.
+  boost.gain.setTargetAtTime(mMute * Math.pow(S.vMax / 100, 1.3) * 0.95, now, 0.015);
 }
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -3353,7 +3354,7 @@ $("mixRack").addEventListener("click", e => {
   const s = e.target.closest("[data-solo]"); if (s) { mx[s.dataset.solo].solo = !mx[s.dataset.solo].solo; mix(); save(); renderMix(); return; }
   if (e.target.closest("[data-mmute]")) { mx.master.mute = !mx.master.mute; mix(); save(); renderMix(); return; }
   if (e.target.closest("[data-mcomp]")) {
-    const ord = ["off", "soft", "punch"], curM = mx.master.comp || "soft";
+    const ord = ["off", "soft", "punch"], curM = mx.master.comp || "off";
     mx.master.comp = ord[(ord.indexOf(curM) + 1) % ord.length];
     mix(); save(); renderMix(); return;
   }
@@ -3967,7 +3968,7 @@ function drvCurve(amt) {
   if (drvCurves.has(k)) return drvCurves.get(k);
   const N = 1024, c = new Float32Array(N);
   if (k <= 0) { for (let i = 0; i < N; i++) c[i] = i / (N - 1) * 2 - 1; }
-  else { const d = 1 + (k / 100) * 9, norm = Math.tanh(d); for (let i = 0; i < N; i++) { const x = i / (N - 1) * 2 - 1; c[i] = Math.tanh(d * x) / norm; } }
+  else { const d = 1 + (k / 100) * 4, norm = Math.tanh(d) * Math.pow(d, 0.55); for (let i = 0; i < N; i++) { const x = i / (N - 1) * 2 - 1; c[i] = Math.tanh(d * x) / norm; } }
   drvCurves.set(k, c); return c;
 }
 let dlyBus = null, masterAn = null;
@@ -3996,7 +3997,7 @@ function updateDelay() {
   dlyBus.dR.delayTime.setTargetAtTime(sec, now, 0.02);
   dlyBus.fbG.gain.setTargetAtTime(Math.max(0, Math.min(0.82, c.fb ?? 0.35)), now, 0.02);
   dlyBus.lp.frequency.setTargetAtTime(Math.max(400, Math.min(12000, c.tone || 3200)), now, 0.02);
-  dlyBus.out.gain.setTargetAtTime(Math.max(0, Math.min(1.2, (c.level ?? 0.65) * 0.75)), now, 0.02);
+  dlyBus.out.gain.setTargetAtTime(Math.max(0, Math.min(0.9, (c.level ?? 0.45) * 0.45)), now, 0.02);
 }
 function busOf(t) {
   let b = tBus.get(t.id);
@@ -4030,13 +4031,13 @@ function busOf(t) {
   b.eqHi.gain.value = f.eqOn ? f.hi : 0;
   const dk = Math.round((f.drive || 0) / 5) * 5;
   if (b.lastDrv !== dk) { b.drv.curve = drvCurve(dk); b.lastDrv = dk; }
-  b.cmp.threshold.value = f.compOn ? -6 - 0.24 * (f.comp || 40) : 0;
-  b.cmp.ratio.value = f.compOn ? 1 + 0.08 * (f.comp || 40) : 1;
-  b.mkup.gain.value = f.compOn ? 1 + 0.008 * (f.comp || 40) : 1;
-  b.sendG.gain.value = (t.rev ?? 50) / 100;
+  b.cmp.threshold.value = f.compOn ? -10 - 0.18 * (f.comp || 40) : 0;
+  b.cmp.ratio.value = f.compOn ? 1.5 + 0.04 * (f.comp || 40) : 1;
+  b.mkup.gain.value = f.compOn ? 1 + 0.0025 * (f.comp || 40) : 1;
+  b.sendG.gain.value = (t.rev ?? 35) / 100;
   b.dlyG.gain.value = (f.dly || 0) / 100;
   const aud = audible(t);
-  b.g.gain.value = aud ? Math.pow(t.vol / 100, 2) * (t.kind === "drum" ? 0.55 : 1.1) : 0;
+  b.g.gain.value = aud ? Math.pow(t.vol / 100, 2) * (t.kind === "drum" ? 0.85 : 1.0) : 0;
   if (b.pn) b.pn.pan.value = t.pan || 0;
   return b.in;
 }
