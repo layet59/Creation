@@ -1,0 +1,19 @@
+{
+  "name": "Création — Studio musical",
+  "short_name": "Création",
+  "description": "Instrument tactile et studio musical multipiste.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1420",
+  "theme_color": "#0d1420",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
